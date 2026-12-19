@@ -122,5 +122,9 @@ RAIL_INDICATORS = [
     "Hello! I'm your Enterprise IT Assistant",
     "Goodbye! Feel free to return whenever you have more enterprise IT questions",
     "I'm an Enterprise AI Assistant with deep expertise in",
+    "I'm sorry, I can't respond to that",
+    "I’m sorry, I can’t respond to that",
+    "I’m sorry, but I can’t comply with that",
+    "I'm sorry, but I can't comply with that",
 ]
 

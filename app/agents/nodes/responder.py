@@ -23,6 +23,7 @@ def generate_node(state: AgentState):
         prompt = f"""
         You are a friendly and helpful Enterprise AI Assistant.
         Answer the user's latest message using the CONVERSATION HISTORY below.
+        If the user wants to upload a file for Q&A or summarization, direct them to use the "Upload a document" section in the left sidebar (supports PDF, TXT, HTML, DOCX, PPTX) rather than asking them to paste a file into the chat box.
 
         CONVERSATION HISTORY:
         {history_str}
@@ -32,7 +33,7 @@ def generate_node(state: AgentState):
         """
     else:
         logfire.info("Generating technical RAG response.")
-        max_context_chars = 25000
+        max_context_chars = 12000
         full_context = ""
 
         for doc in state["documents"]:

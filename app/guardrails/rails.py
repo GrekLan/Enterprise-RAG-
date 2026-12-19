@@ -19,8 +19,9 @@ def initialize_rails() -> None:
 
     guard_llm = ChatGroq(
         api_key=settings.GROQ_API_KEY,
-        model="llama-3.1-8b-instant",
-        temperature=0
+        model=settings.GROQ_GUARDRAILS_MODEL,
+        temperature=0,
+        max_tokens=256,
     )
 
     config = RailsConfig.from_content(
@@ -29,7 +30,7 @@ def initialize_rails() -> None:
     )
 
     _rails = LLMRails(config, llm=guard_llm)
-    logfire.info("🛡️ NeMo Guardrails initialised (llama-3.1-8b-instant).")
+    logfire.info(f"🛡️ NeMo Guardrails initialised ({settings.GROQ_GUARDRAILS_MODEL}).")
     
     
 
@@ -56,6 +57,8 @@ def guard(message: str) -> tuple[bool, str | None]:
         fired = any(indicator in content for indicator in RAIL_INDICATORS)
 
         if fired:
+            if 'Bot message: "' in content:
+                content = content.split('Bot message: "', 1)[1].rsplit('"', 1)[0]
             logfire.info(f"🛡️ Guardrails fired | query='{message[:80]}'")
             return True, content
 

@@ -33,17 +33,53 @@ if "session_id" not in st.session_state:
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
+if "uploaded_files" not in st.session_state:
+    st.session_state.uploaded_files = []
+
 # --- SIDEBAR ---
 with st.sidebar:
     st.title("🧠 Agent OS")
     st.markdown("---")
 
-    base_url = "http://localhost:8000"
+    base_url = st.secrets.get("BACKEND_URL", os.getenv("BACKEND_URL", "http://localhost:8000")).rstrip("/")
 
-    st.markdown("---")
     st.success(f"Logfire: {LOGFIRE_STATUS}")
     st.info(f"Memory ID: {st.session_state.session_id[:8]}")
-    
+
+    st.markdown("### 📄 Upload a document")
+    uploaded_file = st.file_uploader(
+        "Index a file into the knowledge base",
+        type=["pdf", "txt", "html", "htm", "docx", "pptx"],
+        help="Supported formats: PDF, TXT, HTML, DOCX, PPTX",
+    )
+    if uploaded_file is not None and st.button("⬆️ Upload & Index", width="stretch"):
+        with st.spinner(f"Parsing & indexing {uploaded_file.name}..."):
+            try:
+                resp = requests.post(
+                    f"{base_url}/upload",
+                    files={"file": (uploaded_file.name, uploaded_file.getvalue(), uploaded_file.type or "application/octet-stream")},
+                    data={"source_type": "uploaded"},
+                    timeout=180,
+                )
+                if resp.status_code == 200:
+                    result = resp.json()
+                    st.session_state.uploaded_files.append(
+                        f"{result['filename']} ({result['chunks_indexed']} chunks)"
+                    )
+                    st.success(f"Indexed {result['filename']} ({result['chunks_indexed']} chunks)")
+                else:
+                    detail = resp.json().get("detail", resp.text) if resp.headers.get("content-type", "").startswith("application/json") else resp.text
+                    st.error(f"Upload failed: {detail}")
+            except Exception as e:
+                logfire.error(f"❌ File Upload Failed: {e}")
+                st.error(f"Upload error: {e}")
+
+    if st.session_state.uploaded_files:
+        st.caption("Indexed this session:")
+        for item in st.session_state.uploaded_files:
+            st.caption(f"• {item}")
+
+    st.markdown("---")
     if st.button("🗑️ Clear History & Memory", width="stretch", type="primary"):
         logfire.warning(f"🗑️ Memory Wipe Triggered for session: {st.session_state.session_id}")
         st.session_state.messages = []

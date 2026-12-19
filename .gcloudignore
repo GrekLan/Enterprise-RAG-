@@ -38,8 +38,9 @@ commands.md
 # Claude Code memory
 .claude/
 
-# Data — lives in GCS, not needed for the build
+# Data — lives in GCS/Qdrant, not needed for the build
 DATA/
+processed_data/
 
 # Eval suite — local only
 evals/
